@@ -1,1 +1,201 @@
 
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدرسه صدیقه الزهرا</title>
+<style>
+body {
+  font-family: Tahoma;
+  background: linear-gradient(135deg,#d9f1ff,#ffe3f2);
+  text-align: center;
+  color: #17417f;
+  padding: 20px;
+}
+.box {
+  background: white;
+  padding: 25px;
+  margin: 20px auto;
+  max-width: 600px;
+  border-radius: 25px;
+  box-shadow: 0 5px 20px #9bbbdc;
+}
+input {
+  padding: 13px;
+  margin: 8px;
+  border: 2px solid #b5d5ff;
+  border-radius: 12px;
+  font-size: 16px;
+}
+button {
+  background: #287ce0;
+  color: white;
+  border: 0;
+  padding: 14px;
+  margin: 7px;
+  border-radius: 14px;
+  font-size: 17px;
+  cursor: pointer;
+}
+button:hover { background: #1255a8; }
+.subjects {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+}
+.hidden { display:none; }
+</style>
+</head>
+<body>
+
+<div class="box" id="login">
+<h1>🌸 مدرسه صدیقه الزهرا 🌸</h1>
+<h3>بازی آموزشی دانش‌آموز موفق</h3>
+<p>نام خود را وارد کن:</p>
+<input id="name" placeholder="نام دانش‌آموز">
+<br>
+<button onclick="start()">شروع بازی 🎮</button>
+</div>
+
+<div class="box hidden" id="home">
+<h2 id="welcome"></h2>
+<h3>یک درس انتخاب کن:</h3>
+<div class="subjects" id="lessons"></div>
+<h3 id="score">⭐ امتیاز: ۰</h3>
+</div>
+
+<div class="box hidden" id="quiz">
+<h2 id="lesson"></h2>
+<h3 id="question"></h3>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button id="next" class="hidden" onclick="nextQuestion()">سؤال بعدی</button>
+</div>
+
+<div class="box hidden" id="result">
+<h1>🏆 آفرین!</h1>
+<h2 id="final"></h2>
+<button onclick="back()">بازگشت به درس‌ها</button>
+</div>
+
+<script>
+const data = {
+"فارسی":[
+["مخالف آغاز چیست؟",["پایان","شروع","ورود"],0],
+["جمع کتاب چیست؟",["کتاب‌ها","کتابی","کتابچه"],0],
+["هم‌معنی کوشا چیست؟",["تنبل","پرتلاش","خسته"],1]
+],
+"ریاضی":[
+["۷ × ۸ چند می‌شود؟",["۵۴","۵۶","۶۴"],1],
+["حاصل ۱۰ + ۱۵ چیست؟",["۲۰","۲۵","۳۰"],1],
+["۹۰ تقسیم بر ۱۰؟",["۹","۸","۱۰"],0]
+],
+"علوم":[
+["گیاه آب را از کجا جذب می‌کند؟",["ریشه","گل","برگ"],0],
+["منبع اصلی نور زمین چیست؟",["ماه","خورشید","ستاره"],1],
+["آب در صفر درجه چه می‌شود؟",["بخار","یخ","باران"],1]
+],
+"عربی":[
+["معنی کتاب چیست؟",["قلم","کتاب","خانه"],1],
+["معنی ماء چیست؟",["آب","نان","در"],0]
+],
+"انگلیسی":[
+["معنی Book چیست؟",["کتاب","مداد","میز"],0],
+["معنی Hello چیست؟",["خداحافظ","سلام","ممنون"],1]
+],
+"پیام‌های آسمانی":[
+["کتاب آسمانی مسلمانان چیست؟",["قرآن","تورات","انجیل"],0],
+["نماز روزانه چند نوبت است؟",["سه","چهار","پنج"],2]
+],
+"سبک زندگی":[
+["برای مدیریت زمان چه کنیم؟",["برنامه‌ریزی","بی‌نظمی","عجله"],0]
+],
+"مطالعات اجتماعی":[
+["پایتخت ایران کجاست؟",["شیراز","تهران","تبریز"],1]
+],
+"هنر":[
+["ترکیب آبی و زرد چه رنگی می‌شود؟",["سبز","قرمز","بنفش"],0]
+],
+"نقاشی":[
+["برای نقاشی از چه استفاده می‌کنیم؟",["قلم‌مو","قاشق","چکش"],0]
+],
+"ورزش":[
+["قبل از ورزش چه کنیم؟",["گرم کردن","خوابیدن","نشستن"],0]
+],
+"کاروفناوری":[
+["وسیله ورود اطلاعات به رایانه چیست؟",["صفحه‌کلید","بلندگو","نمایشگر"],0]
+]
+};
+
+let student="",score=0,questions=[],index=0,correct=0;
+
+function start(){
+ student=document.getElementById("name").value.trim();
+ if(!student){alert("نامت را وارد کن!");return;}
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+ document.getElementById("welcome").innerText="سلام "+student+" عزیز 🌸";
+ let html="";
+ Object.keys(data).forEach(s=>{
+ html+=`<button onclick="play('${s}')">${s}</button>`;
+ });
+ document.getElementById("lessons").innerHTML=html;
+}
+
+function play(s){
+ questions=data[s];
+ index=0;
+ correct=0;
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("quiz").classList.remove("hidden");
+ document.getElementById("lesson").innerText="درس "+s;
+ showQuestion();
+}
+
+function showQuestion(){
+ let q=questions[index];
+ document.getElementById("question").innerText=q[0];
+ document.getElementById("feedback").innerText="";
+ document.getElementById("next").classList.add("hidden");
+ let html="";
+ q[1].forEach((a,i)=>{
+ html+=`<button onclick="answer(${i})">${a}</button><br>`;
+ });
+ document.getElementById("answers").innerHTML=html;
+}
+
+function answer(i){
+ let q=questions[index];
+ let buttons=document.querySelectorAll("#answers button");
+ buttons.forEach(b=>b.disabled=true);
+ if(i===q[2]){
+ correct++;
+ document.getElementById("feedback").innerText="آفرین! پاسخ درست بود ⭐";
+ }else{
+ document.getElementById("feedback").innerText="اشکالی ندارد! دوباره تلاش کن 🌷";
+ }
+ document.getElementById("next").classList.remove("hidden");
+}
+
+function nextQuestion(){
+ index++;
+ if(index<questions.length){
+ showQuestion();
+ }else{
+ score+=correct*10;
+ document.getElementById("quiz").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("final").innerText=
+ student+" عزیز، "+correct+" پاسخ درست داشتی! امتیاز: "+score+" ⭐";
+ }
+}
+
+function back(){
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+ document.getElementById("score").innerText="⭐ امتیاز: "+score;
+}
+</script>
+</body>
+  </html>
+  
